@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Moment Shop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: "#C6A75E",
+            dark: "#111111"
+          },
+          fontFamily: {
+            luxury: ["Playfair Display", "serif"],
+            body: ["Poppins", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-[#faf9f6] font-body text-gray-800">
+
+<!-- Announcement -->
+<div class="bg-black text-white text-center text-sm py-2 tracking-wide">
+  Free Shipping on Orders Above ₹999 | Wedding Collection Special
+</div>
+
+<!-- Header -->
+<header class="bg-white shadow-md sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+    <h1 class="font-luxury text-2xl text-gold">The Moment Shop</h1>
+    <div class="flex items-center gap-6">
+      <input id="searchInput" type="text" placeholder="Search products..."
+        class="border px-3 py-1 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gold">
+      <div class="text-lg">🛒 <span id="cart-count">0</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="relative h-[70vh] flex items-center justify-center text-center bg-cover bg-center"
+  style="background-image:url('https://images.unsplash.com/photo-1520857014576-2c4f4c972b57?q=80&w=2070');">
+  <div class="bg-black/50 absolute inset-0"></div>
+  <div class="relative text-white">
+    <h2 class="font-luxury text-4xl md:text-6xl mb-4">Elegant Wedding Essentials</h2>
+    <p class="mb-6">Celebrate traditions with luxury craftsmanship</p>
+    <a href="#products"
+      class="bg-gold px-6 py-3 text-white tracking-wider hover:bg-black transition">
+      Shop Collection
+    </a>
+  </div>
+</section>
+
+<!-- Main Layout -->
+<div id="products" class="max-w-7xl mx-auto px-6 py-16 grid md:grid-cols-4 gap-10">
+
+  <!-- Sidebar -->
+  <div>
+    <h3 class="font-luxury text-xl mb-4 text-gold">Filter By</h3>
+    <div class="space-y-3 text-sm">
+      <label class="flex items-center gap-2">
+        <input type="checkbox" value="Topor" class="filterCheck accent-black"> Topor
+      </label>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" value="Panpata" class="filterCheck accent-black"> Panpata
+      </label>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" value="Gachkouto" class="filterCheck accent-black"> Gachkouto
+      </label>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" value="Thali" class="filterCheck accent-black"> Thali Sets
+      </label>
+    </div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="md:col-span-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-8" id="productGrid"></div>
+
+</div>
+
+<!-- Product Modal -->
+<div id="productModal"
+  class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
+  <div class="bg-white max-w-md w-full p-6 relative rounded-md">
+    <button onclick="closeModal()" class="absolute top-3 right-4 text-gray-500">✖</button>
+    <img id="modalImage" class="w-full h-60 object-cover mb-4 rounded">
+    <h3 id="modalTitle" class="font-luxury text-2xl mb-2"></h3>
+    <p id="modalPrice" class="text-gold font-semibold mb-4"></p>
+    <button id="modalWhatsapp"
+      class="w-full bg-green-500 text-white py-2 rounded hover:bg-green-600 transition">
+      Buy via WhatsApp
+    </button>
+  </div>
+</div>
+
+<script>
+// ================= PRODUCT DATA =================
+const products = [
+  { name: "Regal Sholapith Topor", price: 1199, category: "Topor", image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?q=80&w=600" },
+  { name: "Decorative Welcome Panpata", price: 499, category: "Panpata", image: "https://images.unsplash.com/photo-1606214174585-fe31582dc6ee?q=80&w=600" },
+  { name: "Handcrafted Gachkouto Set", price: 529, category: "Gachkouto", image: "https://images.unsplash.com/photo-1615873968403-89e068629265?q=80&w=600" },
+  { name: "Traditional Wedding Thali", price: 899, category: "Thali", image: "https://images.unsplash.com/photo-1603532648955-039310d9ed75?q=80&w=600" }
+];
+
+const productGrid = document.getElementById("productGrid");
+const searchInput = document.getElementById("searchInput");
+const filterChecks = document.querySelectorAll(".filterCheck");
+
+let cartCount = 0;
+
+// ================= RENDER PRODUCTS =================
+function renderProducts() {
+  const searchValue = searchInput.value.toLowerCase();
+  const selectedFilters = Array.from(filterChecks)
+    .filter(check => check.checked)
+    .map(check => check.value);
+
+  const filtered = products.filter(product => {
+    const matchesSearch = product.name.toLowerCase().includes(searchValue);
+    const matchesFilter = selectedFilters.length === 0 || selectedFilters.includes(product.category);
+    return matchesSearch && matchesFilter;
+  });
+
+  productGrid.innerHTML = "";
+
+  filtered.forEach(product => {
+    productGrid.innerHTML += `
+      <div class="bg-white shadow-md hover:shadow-xl transition rounded-md overflow-hidden group">
+        <img src="${product.image}" class="h-56 w-full object-cover group-hover:scale-105 transition duration-500">
+        <div class="p-4">
+          <h4 class="font-semibold mb-2">${product.name}</h4>
+          <p class="text-gold font-bold mb-4">₹${product.price}</p>
+          <button onclick='openModal(${JSON.stringify(product)})'
+            class="border border-gold text-gold px-4 py-2 w-full hover:bg-gold hover:text-white transition">
+            View Details
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// ================= MODAL =================
+function openModal(product) {
+  document.getElementById("productModal").classList.remove("hidden");
+  document.getElementById("modalImage").src = product.image;
+  document.getElementById("modalTitle").innerText = product.name;
+  document.getElementById("modalPrice").innerText = `₹${product.price}`;
+
+  document.getElementById("modalWhatsapp").onclick = function () {
+    const phoneNumber = "919999999999";
+    const message = `Hello! I am interested in buying ${product.name} for ₹${product.price}.`;
+    window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, "_blank");
+    cartCount++;
+    document.getElementById("cart-count").innerText = cartCount;
+  };
+}
+
+function closeModal() {
+  document.getElementById("productModal").classList.add("hidden");
+}
+
+// ================= EVENTS =================
+searchInput.addEventListener("input", renderProducts);
+filterChecks.forEach(check => check.addEventListener("change", renderProducts));
+
+renderProducts();
+</script>
+
+</body>
+</html>
